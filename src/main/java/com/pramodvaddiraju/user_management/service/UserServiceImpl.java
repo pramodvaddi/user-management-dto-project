@@ -18,6 +18,10 @@ public class UserServiceImpl implements UserService{
     private ModelMapper modelMapper;
 
 
+    public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper){
+        this.userRepository = userRepository;
+        this.modelMapper = modelMapper;
+    }
 
 
     @Override

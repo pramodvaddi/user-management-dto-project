@@ -2,6 +2,7 @@ package com.pramodvaddiraju.user_management.exceptions;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -12,7 +13,7 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler
+    @ExceptionHandler(ResourceNotFoundException.class)
     ResponseEntity<Map<String, Object>> handleResourceNotFoundException(ResourceNotFoundException ex){
         Map<String, Object> response = new HashMap<>();
 
@@ -20,5 +21,16 @@ public class GlobalExceptionHandler {
         response.put("Message: ", ex.getMessage());
         response.put("Status: ", HttpStatus.NOT_FOUND.value());
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<Map<String,Object>> handleValidationError(MethodArgumentNotValidException ex){
+        Map<String, Object> errors = new HashMap<>();
+
+        ex.getBindingResult().getFieldErrors().forEach(
+                error -> errors.put(error.getField(), error.getDefaultMessage())
+        );
+        return ResponseEntity.badRequest().body(errors);
+
     }
 }
